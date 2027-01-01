@@ -1,0 +1,27 @@
+name: chhotu
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Car code jodo
+        shell: bash
+        run: |
+          F=$(grep -l "void InitializeTools" main/boards/bread-compact-esp32/*.cc)
+          sed -i '0,/#include/s//#include "car_control.h"\n#include/' "$F"
+          sed -i '/void InitializeTools() {/a CarInit(display_);' "$F"
+          grep -q 'include "car_control.h"' "$F"
+          grep -q 'CarInit(display_);' "$F"
+      - name: Build
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . $IDF_PATH/export.sh
+          python scripts/build.py bread-compact-esp32 --zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: releases/*.zip
