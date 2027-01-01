@@ -20,7 +20,7 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           . $IDF_PATH/export.sh
-          python scripts/build.py bread-compact-esp32 --zip--name bread-compact-esp32
+          python scripts/build.py bread-compact-esp32 --zip --name bread-compact-esp32
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
