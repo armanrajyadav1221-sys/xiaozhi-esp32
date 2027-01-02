@@ -21,7 +21,12 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           . $IDF_PATH/export.sh
           python scripts/build.py bread-compact-esp32 --zip --name bread-compact-esp32
+      - name: Size barabar karo
+        shell: bash
+        run: |
+          mkdir out
+          python3 -c "import glob,zipfile; d=zipfile.ZipFile(glob.glob('releases/*.zip')[0]).read('merged-binary.bin'); open('out/chhotu.bin','wb').write(d+b'\xff'*(-len(d)%4096))"
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
-          path: releases/*.zip
+          path: out/chhotu.bin
